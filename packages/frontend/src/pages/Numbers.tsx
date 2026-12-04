@@ -62,7 +62,7 @@ const Numbers: React.FC = () => {
         try {
             const response = await api.get('/numbers');
             setUserNumbers(response.data.numbers);
-        } catch (err) {
+        } catch {
             error('Failed to load numbers', 'Please try again');
         }
     };
@@ -83,7 +83,7 @@ const Numbers: React.FC = () => {
             if (response.data.numbers.length === 0) {
                 error('No numbers found', 'Try different search criteria');
             }
-        } catch (err) {
+        } catch {
             error('Search failed', 'Please try again');
         } finally {
             setIsSearching(false);
@@ -120,7 +120,7 @@ const Numbers: React.FC = () => {
             success('Number released', `${numberToRelease.phoneNumber} has been released`);
             setNumberToRelease(null);
             loadUserNumbers();
-        } catch (err) {
+        } catch {
             error('Release failed', 'Please try again');
         } finally {
             setIsLoading(false);
