@@ -79,7 +79,7 @@ export const useCallsStore = create<CallsStoreState>((set, get) => ({
                 isWebRTCReady: true,
                 error: null
             });
-        } catch (err) {
+        } catch {
             set({
                 error: 'Failed to initialize WebRTC',
                 isWebRTCReady: false

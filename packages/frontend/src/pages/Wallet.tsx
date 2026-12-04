@@ -48,7 +48,7 @@ const Wallet: React.FC = () => {
 
             setWallet(walletRes.data);
             setTransactions(transactionsRes.data.transactions);
-        } catch (err) {
+        } catch {
             error('Failed to load wallet', 'Please try again');
         } finally {
             setIsLoading(false);
