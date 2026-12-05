@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="VoIP SaaS Platform: Full-stack VoIP SaaS reference architecture: Express API with JWT auth, Telnyx numbers and call control, webhooks, and tests.">
+  <rect width="1280" height="360" rx="10" fill="#F6F4EE"/>
+  <rect x="0" y="0" width="14" height="360" fill="#0E7490"/>
+  <text x="64" y="106" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="44" font-weight="700" fill="#15181C">VoIP SaaS Platform</text>
+  <text x="64" y="156" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="20" font-weight="400" fill="#4B5563">Full-stack VoIP SaaS reference architecture: Express API with</text>
+  <text x="64" y="188" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="20" font-weight="400" fill="#0E7490">JWT auth, Telnyx numbers and call control, webhooks, and</text>
+  
+  <g transform="translate(64, 244)">
+    <rect x="0" y="0" width="276" height="74" rx="6" fill="#EAE5DA"/>
+    <text x="18" y="33" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="20" font-weight="700" fill="#15181C">Express + JWT</text>
+    <text x="18" y="56" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="13" font-weight="400" fill="#4B5563">Authenticated multi-tenant API</text>
+  </g>
+  <g transform="translate(358, 244)">
+    <rect x="0" y="0" width="276" height="74" rx="6" fill="#EAE5DA"/>
+    <text x="18" y="33" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="20" font-weight="700" fill="#15181C">Telnyx Voice</text>
+    <text x="18" y="56" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="13" font-weight="400" fill="#4B5563">Number provisioning and webhooks</text>
+  </g>
+  <g transform="translate(652, 244)">
+    <rect x="0" y="0" width="276" height="74" rx="6" fill="#EAE5DA"/>
+    <text x="18" y="33" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="20" font-weight="700" fill="#15181C">Tested in CI</text>
+    <text x="18" y="56" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="13" font-weight="400" fill="#4B5563">Automated tests and CodeQL</text>
+  </g>
+  <g transform="translate(1000, 76) scale(0.82)">
+    
+        <rect x="0" y="0" width="256" height="256" rx="12" fill="#15181C"/>
+        <rect x="44" y="48" width="74" height="74" rx="8" fill="#0E7490"/>
+        <rect x="138" y="48" width="74" height="74" rx="8" fill="#4338CA"/>
+        <rect x="44" y="138" width="74" height="70" rx="8" fill="#F6F4EE" fill-opacity="0.22"/>
+        <rect x="138" y="138" width="74" height="70" rx="8" fill="#0E7490" fill-opacity="0.55"/>
+  </g>
+</svg>
