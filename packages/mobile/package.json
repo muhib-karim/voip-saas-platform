@@ -33,7 +33,7 @@
         "zustand": "^4.4.7"
     },
     "devDependencies": {
-        "@babel/core": "^7.20.0",
+        "@babel/core": "^8.1.5",
         "@types/react": "~18.2.45",
         "@typescript-eslint/eslint-plugin": "^6.17.0",
         "@typescript-eslint/parser": "^6.17.0",
