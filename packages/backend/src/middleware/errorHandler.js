@@ -1,6 +1,17 @@
 import winston from 'winston';
 import config from '../config/index.js';
 import { HttpError } from '../utils/errors.js';
+import { redactLogPii } from '../utils/nativeAccel.js';
+
+const redactFormat = winston.format((info) => {
+    if (typeof info.message === 'string') {
+        info.message = redactLogPii(info.message);
+    }
+    if (typeof info.reason === 'string') {
+        info.reason = redactLogPii(info.reason);
+    }
+    return info;
+});
 
 const logger = winston.createLogger({
     level: config.nodeEnv === 'production' ? 'info' : 'debug',
@@ -8,6 +19,7 @@ const logger = winston.createLogger({
     format: winston.format.combine(
         winston.format.timestamp(),
         winston.format.errors({ stack: true }),
+        redactFormat(),
         winston.format.json()
     ),
     transports: [

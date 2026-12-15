@@ -2,6 +2,7 @@ import db from '../config/database.js';
 import walletService from './wallet.service.js';
 import { HttpError } from '../utils/errors.js';
 import { logger } from '../middleware/errorHandler.js';
+import { rateAndAggregateCdrs } from '../utils/nativeAccel.js';
 
 /** Flat outbound price until per-destination billing exists. */
 export const CALL_RATE_PER_MINUTE = 0.01;
@@ -317,6 +318,39 @@ class CDRService {
         const minutes = Math.ceil(durationSeconds / 60);
         // Work in cents so the result is exact to two decimals.
         return Math.round(minutes * CALL_RATE_PER_MINUTE * 100) / 100;
+    }
+
+    /**
+     * Batch-rate and summarize a collection of CDR records using the Rust N-API
+     * kernel (with 100%-parity pure-JS fallback).
+     */
+    rateAndSummarizeBatch(records, defaultRateCentsPerMin = CALL_RATE_PER_MINUTE * 100, defaultIncrementSec = 60) {
+        const n = records.length;
+        const startMs = new Float64Array(n);
+        const endMs = new Float64Array(n);
+        const directions = new Uint8Array(n);
+        const statuses = new Uint8Array(n);
+        const rates = new Float64Array(n);
+        const increments = new Uint32Array(n);
+
+        for (let i = 0; i < n; i++) {
+            const r = records[i];
+            const s = r.answerTime ?? r.answer_time ?? r.startTime ?? r.start_time;
+            const e = r.endTime ?? r.end_time;
+            startMs[i] = s ? new Date(s).getTime() : NaN;
+            endMs[i] = e ? new Date(e).getTime() : NaN;
+            directions[i] = r.direction === 'inbound' ? 0 : 1;
+            const stIdx = CDR_STATUSES.indexOf(r.status);
+            statuses[i] = stIdx >= 0 ? stIdx : 0;
+            rates[i] = Number.isFinite(r.rateCentsPerMin) ? r.rateCentsPerMin : defaultRateCentsPerMin;
+            increments[i] = Number.isInteger(r.billingIncrement) && r.billingIncrement > 0 ? r.billingIncrement : defaultIncrementSec;
+        }
+
+        const agg = rateAndAggregateCdrs(startMs, endMs, directions, statuses, rates, increments);
+        return {
+            ...agg,
+            totalCostDollars: Math.round(agg.totalCostCents) / 100
+        };
     }
 
     /**

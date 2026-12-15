@@ -9,9 +9,20 @@ initRedis().catch(err => {
     logger.warn('Redis unavailable: rate limits are per-process and the rates cache is off', { message: err.message });
 });
 
-// Graceful shutdown handling
+// Graceful shutdown handling (idempotent against duplicate SIGTERM/SIGINT signals)
+let shuttingDown = false;
 const gracefulShutdown = async (signal) => {
+    if (shuttingDown) {
+        logger.warn(`${signal} ignored: shutdown already in progress`);
+        return;
+    }
+    shuttingDown = true;
     logger.info(`${signal} received. Starting graceful shutdown...`);
+
+    // Drop idle keep-alive sockets so server.close finishes promptly
+    if (typeof server.closeIdleConnections === 'function') {
+        server.closeIdleConnections();
+    }
 
     // Close server
     server.close(async () => {

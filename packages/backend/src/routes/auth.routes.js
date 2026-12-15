@@ -30,6 +30,24 @@ const readRefreshToken = (req) => {
 };
 
 // Defense-in-depth CSRF check for routes that read the refreshToken cookie.
+const ALLOWED_COOKIE_ORIGINS = new Set(
+    [config.frontendUrl, config.backendUrl]
+        .map((u) => {
+            try {
+                return new URL(u).origin;
+            } catch {
+                return null;
+            }
+        })
+        .filter(Boolean)
+);
+
+const setNoStore = (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    res.set('Pragma', 'no-cache');
+    next();
+};
+
 const verifyCookieOrigin = (req, res, next) => {
     if (!req.cookies?.[REFRESH_COOKIE]) return next();
     const fetchSite = req.get('Sec-Fetch-Site');
@@ -38,15 +56,26 @@ const verifyCookieOrigin = (req, res, next) => {
     }
     const origin = req.get('Origin');
     if (origin) {
-        const allowed = new Set([config.frontendUrl, config.backendUrl].map((u) => new URL(u).origin));
-        if (!allowed.has(origin)) {
+        if (!ALLOWED_COOKIE_ORIGINS.has(origin)) {
             return res.status(403).json({ error: 'Cross-site cookie request blocked' });
+        }
+    } else {
+        const referer = req.get('Referer');
+        if (referer) {
+            try {
+                if (!ALLOWED_COOKIE_ORIGINS.has(new URL(referer).origin)) {
+                    return res.status(403).json({ error: 'Cross-site cookie request blocked' });
+                }
+            } catch {
+                return res.status(403).json({ error: 'Cross-site cookie request blocked' });
+            }
         }
     }
     next();
 };
 
-// Apply string trimming to all routes
+// Prevent caching of auth tokens/session responses and trim incoming strings
+router.use(setNoStore);
 router.use(trimStrings);
 
 /**

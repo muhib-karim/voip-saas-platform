@@ -139,6 +139,37 @@ flowchart LR
 
 `src/app.js` builds the Express app and `src/index.js` connects Redis and starts the server. Keeping them apart lets the tests load the app without opening a port.
 
+## Rust N-API v3 acceleration (optional, 100%-parity JS fallback)
+
+Compute- and security-intensive VoIP backend kernels transparently dispatch to the fat-LTO Rust N-API v3 crate (`rust/voip-fast`) via `packages/backend/src/utils/nativeAccel.js`, and automatically fall back to a 100%-parity pure-JavaScript implementation whenever the native addon is absent or `VOIP_DISABLE_RUST=1` is set:
+
+- **E.164 longest-prefix dial-plan trie** (`NativeDialPlan` / `dialplan.service.js`): flat 10-way radix trie for O(L) prefix resolution across carrier tables and DID country lookup.
+- **Batch CDR rating & analytics** (`rateAndAggregateCdrs` / `cdr.service.js`): single-pass integer-cent billing and O(N) quickselect P95 call duration.
+- **Constant-time Stripe HMAC-SHA256 verification** (`verifyStripeHmac`, `verifyStripeHmacBatch`): replay-window check with `subtle::ConstantTimeEq` across all `v1` signatures.
+- **Single-pass log PII & secret redaction** (`redactLogPii` / `errorHandler.js`): linear-time byte scanner masking E.164 numbers, emails, Bearer JWTs, and Stripe keys.
+- **Bounded fixed-window rate limiter** (`NativeRateLimiter` / `rateLimiter.js`): `FxHashMap` store with deterministic capacity eviction for Redis-fallback mode.
+
+```bash
+# Build the optional fat-LTO native N-API v3 addon (gitignored .node binary)
+(cd rust/voip-fast && cargo build --release && cp target/release/libvoip_fast.so voip_fast.node)
+
+# Force the pure-JS fallback at runtime
+VOIP_DISABLE_RUST=1 npm test
+
+# Run the reproducible parity + performance benchmark
+node benchmarks/bench_rust_accel.mjs
+```
+
+Measured on Node v22.23.5 (Intel Xeon 2.20 GHz, 8 vCPUs) with strict parity assertions on every kernel (`benchmarks/bench_rust_accel.mjs`):
+
+| Kernel | Pure JS (ms) | Rust N-API (ms) | Speedup | Parity |
+|---|---:|---:|---:|:---:|
+| E.164 LPM Dial-Plan (1.5k prefixes, 15k nums) | 138.93 | 30.67 | **4.53x** | PASS |
+| Batch CDR Rating + P95 (50,000 CDRs) | 297.90 | 76.43 | **3.90x** | PASS |
+| Stripe HMAC-SHA256 Verify Batch (2,000) | 403.30 | 127.90 | **3.15x** | PASS |
+| Log PII & Secret Redaction (4,000 lines NDJSON) | 668.81 | 233.10 | **2.87x** | PASS |
+| Fixed-Window Rate Limiter (20,000 hits) | 148.37 | 34.79 | **4.27x** | PASS |
+
 ## Testing
 
 ```bash
@@ -150,9 +181,9 @@ npm run type-check --workspace=packages/frontend  # tsc --noEmit
 npm run build                                     # production Vite build
 ```
 
-**Backend: 200 tests** (node:test + supertest).
+**Backend: 210 tests** (node:test + supertest).
 
-- 109 run offline with no services: both validation middlewares, the JWT guard (wrong algorithm, wrong issuer or audience, missing claims, expired), production config validation, the error handler, the rate limiter without Redis, Telnyx and Stripe signature checks, and input that used to crash handlers.
+- 119 run offline with no services (including dual-mode Rust N-API / pure-JS parity and security audit regressions): both validation middlewares, the JWT guard (wrong algorithm, wrong issuer or audience, missing claims, expired), production config validation, the error handler, the rate limiter without Redis, Telnyx and Stripe signature checks, and input that used to crash handlers.
 - 91 need PostgreSQL and run when `TEST_DATABASE_URL` is set; otherwise they are reported as skipped. They cover wallet concurrency, Stripe redelivery, call billing under duplicated and out-of-order Telnyx events, refresh-token rotation and reuse, access control between users, the list and rates endpoints, number purchase, and the migration itself (up, down, and against legacy duplicate rows).
 
 ```bash
@@ -188,6 +219,8 @@ Test data only uses phone numbers reserved for fiction (US 555-0100 to 555-0199,
 │   │   └── test/                # node:test unit + HTTP tests; test/db/ needs PostgreSQL
 │   ├── frontend/src/            # React app: pages/, components/, store/, services/
 │   └── mobile/src/              # Expo app: screens/, store/, services/
+├── rust/voip-fast/              # Optional fat-LTO Rust N-API v3 crate (VOIP_DISABLE_RUST=1 fallback)
+├── benchmarks/                  # Reproducible Rust N-API vs pure-JS parity benchmark
 ├── tests/e2e/                   # Playwright specs
 ├── deploy/                      # Kubernetes manifest + deploy script (templates)
 ├── docker-compose.yml           # Postgres, Redis, backend, frontend for local dev

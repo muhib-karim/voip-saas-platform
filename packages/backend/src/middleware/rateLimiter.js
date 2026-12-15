@@ -1,41 +1,23 @@
 import config from '../config/index.js';
 import { cache } from '../config/redis.js';
+import { createRateLimiterStore } from '../utils/nativeAccel.js';
 
 /**
  * In-process fallback counters, used whenever Redis is unavailable so that a
  * Redis outage degrades rate limiting to per-process instead of turning it off.
+ * Backed by the Rust N-API fixed-window store when available, with an exact
+ * 100%-parity JS Map fallback.
  */
-const memoryStore = new Map();
 const MEMORY_STORE_MAX_KEYS = 50000;
-
-function pruneMemoryStore(now) {
-    for (const [key, entry] of memoryStore) {
-        if (entry.resetAt <= now) memoryStore.delete(key);
-    }
-    // Still full of live windows: drop the oldest entries rather than grow.
-    if (memoryStore.size >= MEMORY_STORE_MAX_KEYS) {
-        let excess = memoryStore.size - MEMORY_STORE_MAX_KEYS + 1;
-        for (const key of memoryStore.keys()) {
-            if (excess-- <= 0) break;
-            memoryStore.delete(key);
-        }
-    }
-}
+let memoryStore = createRateLimiterStore(MEMORY_STORE_MAX_KEYS);
 
 function memoryHit(key, windowMs, now = Date.now()) {
-    let entry = memoryStore.get(key);
-    if (!entry || entry.resetAt <= now) {
-        if (memoryStore.size >= MEMORY_STORE_MAX_KEYS) pruneMemoryStore(now);
-        entry = { count: 0, resetAt: now + windowMs };
-        memoryStore.set(key, entry);
-    }
-    entry.count += 1;
-    return { count: entry.count, resetAt: entry.resetAt };
+    return memoryStore.hit(key, windowMs, now);
 }
 
-/** Clear the in-process counters (tests). */
+/** Clear the in-process counters (tests) and pick up any backend toggle. */
 export function resetRateLimitMemory() {
-    memoryStore.clear();
+    memoryStore = createRateLimiterStore(MEMORY_STORE_MAX_KEYS);
 }
 
 /**

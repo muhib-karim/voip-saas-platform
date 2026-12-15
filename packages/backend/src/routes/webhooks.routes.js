@@ -57,6 +57,16 @@ const parseOccurredAt = (value) => {
     return date && !Number.isNaN(date.getTime()) ? date : new Date();
 };
 
+const safeHttpsUrl = (value) => {
+    if (typeof value !== 'string' || value.length === 0 || value.length > 2048) return undefined;
+    try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'https:' ? value : undefined;
+    } catch {
+        return undefined;
+    }
+};
+
 /**
  * Work out whose call this is from the numbers in the event. Inbound calls
  * belong to the owner of the called number, outbound calls to the owner of
@@ -128,7 +138,7 @@ async function handleTelnyxWebhook(req, res) {
                     occurredAt: parseOccurredAt(event.occurred_at),
                     identity: await identifyCall(payload),
                     hangupCause: payload.hangup_cause,
-                    recordingUrl: typeof payload.recording_urls?.mp3 === 'string' ? payload.recording_urls.mp3 : undefined
+                    recordingUrl: safeHttpsUrl(payload.recording_urls?.mp3)
                 });
                 if (!cdr) {
                     logger.warn('Telnyx event for an unknown call', { type: eventType, id: event?.id });

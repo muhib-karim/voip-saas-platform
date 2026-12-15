@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 Production-readiness pass. Run `npm run db:migrate` after updating: there is one new migration.
 
+### Added
+- Optional fat-LTO Rust N-API v3 crate (`rust/voip-fast`, `[profile.release]` with `opt-level = 3`, `lto = "fat"`, `codegen-units = 1`, `strip = "symbols"`) wired through `packages/backend/src/utils/nativeAccel.js` with a 100%-parity pure-JS fallback (`VOIP_DISABLE_RUST=1`). Accelerates E.164 longest-prefix dial-plan routing (4.53x), batch CDR rating + O(N) quickselect P95 (3.90x), constant-time Stripe HMAC-SHA256 verification (3.15x), single-pass log PII/secret redaction (2.87x), and Redis-fallback fixed-window rate limiting (4.27x).
+- `dialplan.service.js`, `ratesService.resolveNumberRate()`, `cdrService.rateAndSummarizeBatch()`, `billingService.verifyWebhookSignature()`, dual-mode parity test suite (`packages/backend/test/rust-accel-parity.test.js`), and reproducible benchmark (`benchmarks/bench_rust_accel.mjs`).
+
 ### Security
 - Telnyx webhooks are now authenticated (Ed25519 signature over the raw body, 5-minute timestamp window). Previously any request was accepted.
 - Production refuses to start without `JWT_SECRET` and the Stripe/Telnyx settings; the hard-coded fallback JWT secret is gone.
@@ -15,6 +19,7 @@ Production-readiness pass. Run `npm run db:migrate` after updating: there is one
 - Rate limiting no longer fails open when Redis is unavailable; purchase, search, call setup, refresh and password change now have limits.
 - Error responses never include internal error messages.
 - The web app no longer keeps the access token in `localStorage`.
+- Hardened auth & webhook surfaces: case-insensitive trimmed `JWT_SECRET` placeholder rejection, 4 KB bearer token cap before JWT parsing, `Cache-Control: no-store` / `Pragma: no-cache` on auth and WebRTC token responses, `Referer` fallback origin check in `verifyCookieOrigin`, strict `https://` validation on Telnyx `recording_url` before DB persistence, and automatic PII/secret redaction in Winston logs.
 
 ### Fixed
 - Wallet debits and credits could be lost or double-spent under concurrency.
@@ -27,6 +32,7 @@ Production-readiness pass. Run `npm run db:migrate` after updating: there is one
 - Requests with the wrong JSON types, non-UUID ids or unknown filter values returned 500 instead of 400.
 - The production web build shipped a leftover JavaScript copy of the app instead of the TypeScript one; a failed login in the TypeScript app caused an endless stream of refresh requests.
 - Mobile: wrong `main` entry, an invalid icon name, and an API URL pointing at a domain outside this project.
+- Backend reliability: idempotent graceful shutdown (`SIGTERM`/`SIGINT` guard + `server.closeIdleConnections()`), non-blocking Redis `SCAN` in `cache.delPattern` (replacing blocking `KEYS`), deduplicated `initRedis()`, uppercase-normalized rate cache keys, concurrent Stripe customer creation unique-violation handling, real E.164 DID country code resolution via dial-plan trie, and strict `numeric`/`min`/`max` validation against non-scalar coercion.
 
 ### Changed
 - A `package-lock.json` is committed; CI installs with `npm ci`.

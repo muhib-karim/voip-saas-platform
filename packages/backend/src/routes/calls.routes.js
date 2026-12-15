@@ -47,6 +47,8 @@ const callIdSchema = {
 router.get('/token', authenticate, async (req, res, next) => {
     try {
         const token = await telnyxService.generateWebRTCToken(req.user.userId);
+        res.set('Cache-Control', 'no-store');
+        res.set('Pragma', 'no-cache');
         res.json(token);
     } catch (error) {
         next(error);

@@ -20,11 +20,11 @@ const rules = {
     maxLength: (max) => (value) => isString(value) && value.length <= max,
     phone: (value) => isString(value) && /^\+?[1-9]\d{1,14}$/.test(value), // E.164 format
     uuid: (value) => isString(value) && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value),
-    numeric: (value) => (typeof value === 'number' || isString(value)) && !isNaN(parseFloat(value)) && isFinite(value),
+    numeric: (value) => (typeof value === 'number' || (isString(value) && value.trim() !== '')) && Number.isFinite(Number(value)),
     alphanumeric: (value) => isString(value) && /^[a-zA-Z0-9]+$/.test(value),
     in: (values) => (value) => values.includes(value),
-    min: (minVal) => (value) => parseFloat(value) >= minVal,
-    max: (maxVal) => (value) => parseFloat(value) <= maxVal,
+    min: (minVal) => (value) => (typeof value === 'number' || (isString(value) && value.trim() !== '')) && Number.isFinite(Number(value)) && Number(value) >= minVal,
+    max: (maxVal) => (value) => (typeof value === 'number' || (isString(value) && value.trim() !== '')) && Number.isFinite(Number(value)) && Number(value) <= maxVal,
     isArray: (value) => Array.isArray(value),
     isObject: (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
     httpsUrl: (value) => {

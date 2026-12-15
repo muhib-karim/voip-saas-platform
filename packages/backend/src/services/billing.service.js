@@ -2,7 +2,8 @@ import Stripe from 'stripe';
 import db from '../config/database.js';
 import config from '../config/index.js';
 import walletService from './wallet.service.js';
-import { httpError } from '../utils/errors.js';
+import { httpError, isUniqueViolation } from '../utils/errors.js';
+import { verifyStripeHmac } from '../utils/nativeAccel.js';
 import { isUuid, toMoney } from '../utils/validators.js';
 import { logger } from '../middleware/errorHandler.js';
 
@@ -40,13 +41,20 @@ class BillingService {
             }
         });
 
-        // Save customer ID
-        await db('stripe_customers').insert({
-            user_id: userId,
-            stripe_customer_id: customer.id
-        });
-
-        return customer.id;
+        // Save customer ID (tolerate concurrent creation race on user_id)
+        try {
+            await db('stripe_customers').insert({
+                user_id: userId,
+                stripe_customer_id: customer.id
+            });
+            return customer.id;
+        } catch (error) {
+            if (isUniqueViolation(error)) {
+                const winner = await db('stripe_customers').where({ user_id: userId }).first();
+                if (winner) return winner.stripe_customer_id;
+            }
+            throw error;
+        }
     }
 
     /**
@@ -161,6 +169,10 @@ class BillingService {
     /**
      * Verify Stripe webhook signature (needs the raw request body)
      */
+    verifyWebhookSignature(payload, signature, nowSec = Math.floor(Date.now() / 1000), toleranceSec = 300) {
+        return verifyStripeHmac(payload, signature, config.stripeWebhookSecret || '', nowSec, toleranceSec);
+    }
+
     constructWebhookEvent(payload, signature) {
         return stripe.webhooks.constructEvent(
             payload,

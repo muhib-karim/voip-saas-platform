@@ -28,10 +28,14 @@ export function verifyAccessToken(token) {
     return decoded;
 }
 
+const MAX_BEARER_TOKEN_BYTES = 4096;
+
 function bearerToken(req) {
     const authHeader = req.headers.authorization;
     if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) return null;
-    return authHeader.slice('Bearer '.length).trim() || null;
+    const token = authHeader.slice('Bearer '.length).trim();
+    if (!token || token.length > MAX_BEARER_TOKEN_BYTES) return null;
+    return token;
 }
 
 export const authenticate = (req, res, next) => {

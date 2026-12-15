@@ -3,16 +3,20 @@ import config from './index.js';
 import { logger } from '../middleware/errorHandler.js';
 
 let redisClient = null;
+let initPromise = null;
 
 /**
  * Initialize Redis client with connection handling
  */
 export async function initRedis() {
-    if (redisClient) {
+    if (redisClient?.isOpen) {
         return redisClient;
     }
+    if (initPromise) {
+        return initPromise;
+    }
 
-    redisClient = createClient({
+    const client = createClient({
         url: config.redisUrl,
         socket: {
             reconnectStrategy: (retries) => {
@@ -25,29 +29,38 @@ export async function initRedis() {
         }
     });
 
-    redisClient.on('error', (err) => {
+    client.on('error', (err) => {
         logger.error('Redis Client Error:', err);
     });
 
-    redisClient.on('connect', () => {
+    client.on('connect', () => {
         logger.info('Redis: Connected');
     });
 
-    redisClient.on('reconnecting', () => {
+    client.on('reconnecting', () => {
         logger.info('Redis: Reconnecting...');
     });
 
-    try {
-        await redisClient.connect();
-    } catch (err) {
-        logger.error('Redis: Failed to connect', err);
-        // Don't throw - allow app to work without Redis in development
-        if (config.nodeEnv === 'production') {
-            throw err;
+    redisClient = client;
+    initPromise = (async () => {
+        try {
+            await client.connect();
+        } catch (err) {
+            logger.error('Redis: Failed to connect', err);
+            if (redisClient === client && !client.isOpen) {
+                redisClient = null;
+            }
+            // Don't throw - allow app to work without Redis in development
+            if (config.nodeEnv === 'production') {
+                throw err;
+            }
+        } finally {
+            initPromise = null;
         }
-    }
+        return redisClient;
+    })();
 
-    return redisClient;
+    return initPromise;
 }
 
 /**
@@ -107,15 +120,22 @@ export const cache = {
     },
 
     /**
-     * Delete all keys matching pattern
+     * Delete all keys matching pattern using non-blocking SCAN batches
+     * (never blocks Redis with KEYS *).
      */
     async delPattern(pattern) {
         if (!redisClient?.isReady) return false;
 
         try {
-            const keys = await redisClient.keys(pattern);
-            if (keys.length > 0) {
-                await redisClient.del(keys);
+            const batch = [];
+            for await (const key of redisClient.scanIterator({ MATCH: pattern, COUNT: 100 })) {
+                batch.push(key);
+                if (batch.length >= 100) {
+                    await redisClient.del(batch.splice(0, batch.length));
+                }
+            }
+            if (batch.length > 0) {
+                await redisClient.del(batch);
             }
             return true;
         } catch (err) {

@@ -82,7 +82,7 @@ export function loadConfig(env = process.env) {
             problems.push('JWT_SECRET is required');
         } else if (jwtSecret.length < MIN_JWT_SECRET_LENGTH) {
             problems.push(`JWT_SECRET must be at least ${MIN_JWT_SECRET_LENGTH} characters`);
-        } else if (KNOWN_PLACEHOLDER_SECRETS.has(jwtSecret)) {
+        } else if (KNOWN_PLACEHOLDER_SECRETS.has(jwtSecret.trim().toLowerCase())) {
             problems.push('JWT_SECRET is a published placeholder value');
         }
 

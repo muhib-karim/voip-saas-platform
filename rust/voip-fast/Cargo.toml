@@ -1,0 +1,26 @@
+[package]
+name = "voip-fast"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Fat-LTO Rust N-API v3 acceleration crate for voip-saas-platform"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+napi = { version = "3", default-features = false, features = ["napi8"] }
+napi-derive = "3"
+hmac = "0.12"
+sha2 = "0.10"
+subtle = "2.6"
+rustc-hash = "2"
+
+[build-dependencies]
+napi-build = "2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"

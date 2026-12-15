@@ -51,3 +51,13 @@ packages/mobile/ios/
 *.tgz
 .cache/
 .temp/
+
+# Rust/N-API compiled artifacts (never commit binaries)
+rust/**/target/
+rust/**/pkg/
+rust/**/pkg-*/
+*.node
+*.so
+*.dylib
+*.dll
+*.wasm

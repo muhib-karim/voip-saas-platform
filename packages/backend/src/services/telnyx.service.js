@@ -3,6 +3,7 @@ import db from '../config/database.js';
 import config from '../config/index.js';
 import walletService from './wallet.service.js';
 import cdrService, { CALL_RATE_PER_MINUTE } from './cdr.service.js';
+import dialPlanService from './dialplan.service.js';
 import { httpError, HttpError, isUniqueViolation } from '../utils/errors.js';
 import { logger } from '../middleware/errorHandler.js';
 
@@ -114,7 +115,7 @@ class TelnyxService {
                         user_id: userId,
                         phone_number: phoneNumber,
                         telnyx_number_id: 'pending',
-                        country_code: phoneNumber.startsWith('+1') ? 'US' : 'XX',
+                        country_code: dialPlanService.countryForNumber(phoneNumber) || (phoneNumber.startsWith('+1') ? 'US' : 'XX'),
                         type: 'local',
                         monthly_cost: monthlyCost,
                         setup_cost: setupCost,

@@ -1,23 +1,42 @@
 import db from '../config/database.js';
 import { cache } from '../config/redis.js';
 import { escapeLike } from '../utils/validators.js';
+import dialPlanService from './dialplan.service.js';
 
 export const NUMBER_TYPES = ['landline', 'mobile'];
 
 class RatesService {
     /**
+     * Resolve rate directly from an E.164 destination number using the
+     * longest-prefix dial-plan trie (Rust N-API accelerated with pure-JS fallback).
+     */
+    resolveNumberRate(phoneNumber) {
+        const match = dialPlanService.resolve(phoneNumber);
+        if (match) return match;
+        return {
+            prefix: '',
+            countryCode: 'XX',
+            numberType: 'landline',
+            ratePerMinute: 0.05,
+            connectionFee: 0,
+            billingIncrement: 60
+        };
+    }
+
+    /**
      * Get calling rate for a destination
      */
     async getRate(countryCode, numberType = 'landline') {
-        // Try cache first
-        const cacheKey = `rate:${countryCode}:${numberType}`;
+        const normalizedCountry = countryCode.toUpperCase();
+        // Try cache first (normalized key avoids duplicate cache misses on mixed case)
+        const cacheKey = `rate:${normalizedCountry}:${numberType}`;
         const cached = await cache.get(cacheKey);
         if (cached) return cached;
 
         // Query database
         const rate = await db('calling_rates')
             .where({
-                country_code: countryCode.toUpperCase(),
+                country_code: normalizedCountry,
                 number_type: numberType,
                 active: true
             })
@@ -26,7 +45,7 @@ class RatesService {
         if (!rate) {
             // Return default rate if not found
             return {
-                countryCode: countryCode.toUpperCase(),
+                countryCode: normalizedCountry,
                 numberType,
                 ratePerMinute: 0.05, // Default 5 cents
                 connectionFee: 0,
