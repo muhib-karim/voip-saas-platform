@@ -9,7 +9,7 @@
     border-radius: var(--radius-lg);
     border: none;
     cursor: pointer;
-    transition: all var(--transition-base);
+    transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), transform var(--transition-fast);
     white-space: nowrap;
     user-select: none;
 }
@@ -45,20 +45,18 @@
 
 /* Variants */
 .btn-primary {
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+    background: var(--color-primary);
     color: white;
-    box-shadow: var(--shadow-md), 0 0 20px rgba(0, 175, 240, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--color-primary-active) 100%);
-    box-shadow: var(--shadow-lg), var(--shadow-glow);
-    transform: translateY(-1px);
+    background: var(--color-primary-hover);
 }
 
 .btn-primary:active:not(:disabled) {
-    transform: translateY(0);
-    box-shadow: var(--shadow-sm);
+    transform: scale(0.98);
+    background: var(--color-primary-active);
 }
 
 .btn-secondary {
@@ -83,25 +81,23 @@
 }
 
 .btn-danger {
-    background: linear-gradient(135deg, var(--color-error) 0%, #B02A2E 100%);
+    background: var(--color-error);
     color: white;
-    box-shadow: var(--shadow-md);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .btn-danger:hover:not(:disabled) {
-    box-shadow: var(--shadow-lg), var(--shadow-glow-error);
-    transform: translateY(-1px);
+    background: #B91C1C;
 }
 
 .btn-success {
-    background: linear-gradient(135deg, var(--color-success) 0%, #0A5C0A 100%);
+    background: var(--color-success);
     color: white;
-    box-shadow: var(--shadow-md);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .btn-success:hover:not(:disabled) {
-    box-shadow: var(--shadow-lg), var(--shadow-glow-success);
-    transform: translateY(-1px);
+    background: #15803D;
 }
 
 /* Full Width */

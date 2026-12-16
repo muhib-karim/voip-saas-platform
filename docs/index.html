@@ -3,127 +3,634 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VoIP SaaS Platform | muhib-karim</title>
-  <meta name="description" content="Full-stack VoIP SaaS reference architecture: Express API with JWT auth, Telnyx numbers and call control, webhooks, and tests.">
-  <meta property="og:title" content="VoIP SaaS Platform">
-  <meta property="og:description" content="Full-stack VoIP SaaS reference architecture: Express API with JWT auth, Telnyx numbers and call control, webhooks, and tests.">
+  <title>VoIP SaaS Platform — Telecom &amp; Ledger Architecture Spec</title>
+  <meta name="description" content="Full-stack VoIP SaaS reference architecture: Express JWT auth, E.164 LPM dial-plan trie, Telnyx Ed25519 call webhooks, atomic PostgreSQL + Stripe wallet, and Rust N-API v3 acceleration.">
+  <meta property="og:title" content="VoIP SaaS Platform — Telecom &amp; Ledger Architecture Spec">
+  <meta property="og:description" content="Express API with JWT rotation, Telnyx Call Control, atomic PostgreSQL wallet, React/Expo clients, and Rust voip-fast N-API v3.">
   <meta property="og:image" content="https://muhib-karim.github.io/voip-saas-platform/assets/brand/banner.png">
   <link rel="icon" type="image/svg+xml" href="./assets/brand/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #F6F4EE;
-      --surface: #EAE5DA;
-      --ink: #15181C;
-      --muted: #4B5563;
-      --accent: #0E7490;
-      --accent2: #4338CA;
-      --btn-fg: #FFFFFF;
+      color-scheme: dark;
+      --canvas: #0b0d10;
+      --surface: #12161c;
+      --surface-deep: #080a0d;
+      --surface-raised: #191f28;
+      --hairline: rgba(255, 255, 255, 0.09);
+      --hairline-strong: rgba(255, 255, 255, 0.18);
+      --ink: #f3f5f8;
+      --body: #a0a8b4;
+      --muted: #727b88;
+      --cobalt: #2589f5;
+      --cobalt-soft: rgba(37, 137, 245, 0.12);
+      --emerald: #22c55e;
+      --emerald-soft: rgba(34, 197, 94, 0.12);
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    * { box-sizing: border-box; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: 'Noto Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      font-weight: 400;
-      background: var(--bg);
+      font-family: var(--font-sans);
+      background: var(--canvas);
       color: var(--ink);
-      line-height: 1.6;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .bar { height: 6px; background: var(--accent); width: 100%; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 72px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 48px; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
-    .brand img { width: 40px; height: 40px; border-radius: 6px; }
-    .brand strong { font-size: 20px; font-weight: 700; }
-    .nav { display: flex; gap: 12px; flex-wrap: wrap; }
-    .btn {
-      display: inline-block;
-      padding: 10px 16px;
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    .topbar {
+      background: var(--surface-deep);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .topbar-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      max-width: 100%;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 28px; height: 28px; border-radius: 4px; display: block; }
+    .status-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 2px 8px;
       border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 13.5px;
+    }
+    .nav-link { color: var(--body); }
+    .nav-link:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
       background: var(--surface);
       color: var(--ink);
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+      white-space: nowrap;
     }
-    .btn-primary { background: var(--accent); color: var(--btn-fg); }
-    .hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; font-weight: 700; }
-    .hero p { font-size: 20px; color: var(--muted); max-width: 760px; margin: 0 0 28px; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 44px; }
-    .metric { background: var(--surface); border-radius: 6px; padding: 18px 20px; }
-    .metric strong { display: block; font-size: 20px; font-weight: 700; color: var(--ink); }
-    .metric span { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
-    .cmd-panel { background: var(--surface); border-radius: 8px; padding: 24px; margin-bottom: 44px; }
-    .cmd-panel h2 { margin: 0 0 12px; font-size: 20px; font-weight: 700; }
-    .cmd-box { background: #15181C; color: #F6F4EE; border-radius: 6px; padding: 14px 16px; font-size: 15px; overflow-x: auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 36px; }
-    .card { background: var(--surface); border-radius: 8px; padding: 24px; }
-    .kicker { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .card h3 { margin: 0 0 12px; font-size: 20px; font-weight: 700; }
-    .card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
-    .card li { margin: 6px 0; }
-    .poster { width: 100%; border-radius: 8px; display: block; }
-    .footer { margin-top: 56px; font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    .footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .btn:hover { background: var(--surface-raised); text-decoration: none; }
+    .btn-primary {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d75d8; border-color: #1d75d8; }
+
+    /* Hero (2-column Telemetry Header + Compact 2x2 Reference Matrix) */
+    .hero {
+      padding: 52px 0 44px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .hero-split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .hero-split > * { min-width: 0; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cobalt);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 40px);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      max-width: 22ch;
+      margin-bottom: 14px;
+    }
+    .lead {
+      font-size: 16px;
+      color: var(--body);
+      max-width: 60ch;
+      margin-bottom: 24px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Compact 2x2 Reference Spec Card */
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--hairline);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .metric {
+      background: var(--surface);
+      padding: 16px 20px;
+    }
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin-top: 4px;
+      display: block;
+    }
+    .metric-sub {
+      font-size: 12.5px;
+      color: var(--body);
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Sections */
+    .section {
+      padding: 52px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .section-head h2 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .section-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Telecom & Ledger Architecture 3-Stage Connected Schematic */
+    .diagram-frame {
+      background: var(--surface-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+    .stage {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      min-width: 0;
+    }
+    .stage-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cobalt);
+    }
+    .stage-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cobalt);
+    }
+    .stage-arrow svg { display: block; }
+    .stage-arrow .arrow-v { display: none; }
+    .stage h3 { font-size: 15px; font-weight: 600; }
+    .stage p { font-size: 13px; color: var(--body); }
+    .stage code {
+      margin-top: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      background: var(--surface-deep);
+      border: 1px solid var(--hairline);
+      padding: 6px 8px;
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* Tables */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    .two-col > *, .diagram-frame, .cmd-well, .table-panel {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .table-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .panel-title {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface-deep);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .panel-title span {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--hairline); }
+    th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      background: var(--surface-deep);
+    }
+    tr:last-child td { border-bottom: 0; }
+    td code { font-family: var(--font-mono); font-size: 12px; color: var(--ink); }
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .speedup { color: var(--emerald); font-weight: 500; }
+
+    /* Quickstart Bar */
+    .cmd-well {
+      background: var(--surface-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    footer { padding: 32px 0 48px; }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .footer-links a { color: var(--body); }
+    .footer-links a:hover { color: var(--ink); }
+    .support-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .support-link:hover { border-color: var(--cobalt); text-decoration: none; }
+
+    @media (max-width: 960px) {
+      .hero-split, .two-col { grid-template-columns: 1fr; }
+      .pipeline {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .stage-arrow { padding: 2px 0; }
+      .stage-arrow .arrow-h { display: none; }
+      .stage-arrow .arrow-v { display: block; }
+    }
+    @media (max-width: 760px) {
+      .topbar-inner {
+        height: auto;
+        min-height: 64px;
+        padding: 12px 0;
+        flex-wrap: wrap;
+      }
+      .nav {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .metrics-bar { grid-template-columns: 1fr; }
+      .diagram-frame { padding: 14px; }
+      .kernel-table table, .kernel-table thead, .kernel-table tbody, .kernel-table tr, .kernel-table td {
+        display: block;
+        width: 100%;
+      }
+      .kernel-table thead { display: none; }
+      .kernel-table tbody tr {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .kernel-table tbody tr:last-child { border-bottom: 0; }
+      .kernel-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        padding: 4px 0;
+        border-bottom: 1px solid var(--hairline);
+        text-align: right;
+      }
+      .kernel-table td:first-child {
+        display: block;
+        text-align: left;
+        padding-bottom: 6px;
+        font-weight: 600;
+      }
+      .kernel-table td:last-child { border-bottom: 0; padding-bottom: 0; }
+      .kernel-table td:not(:first-child)::before {
+        content: attr(data-label);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--muted);
+        text-align: left;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="bar"></div>
-  <div class="wrap">
-    <header class="topbar">
-      <a class="brand" href="https://github.com/muhib-karim/voip-saas-platform">
-        <img src="./assets/brand/logo.svg" alt="VoIP SaaS Platform logo">
-        <strong>VoIP SaaS Platform</strong>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="https://github.com/muhib-karim/voip-saas-platform" target="_blank" rel="noopener noreferrer">
+        <img src="./assets/brand/logo.svg" alt="VoIP SaaS Platform mark">
+        <span>VoIP SaaS Platform</span>
+        <span class="status-chip">210 BE + 26 FE tests</span>
       </a>
-      <div class="nav">
-        <a class="btn" href="https://github.com/muhib-karim/voip-saas-platform">GitHub</a>
-        <a class="btn btn-primary" href="https://github.com/muhib-karim/voip-saas-platform#readme">Documentation</a>
-      </div>
-    </header>
+      <nav class="nav" aria-label="Primary">
+        <a class="nav-link" href="#architecture">Pipeline</a>
+        <a class="nav-link" href="#kernels">Routes &amp; Rust</a>
+        <a class="nav-link" href="https://github.com/muhib-karim/voip-saas-platform/blob/master/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+        <a class="nav-link" href="https://muhibkarim.me/" target="_blank" rel="noopener noreferrer">muhibkarim.me</a>
+        <a class="btn btn-primary" href="https://github.com/muhib-karim/voip-saas-platform" target="_blank" rel="noopener noreferrer">GitHub -&gt;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
     <section class="hero">
-      <h1>VoIP SaaS Platform</h1>
-      <p>Full-stack VoIP SaaS reference architecture: Express API with JWT auth, Telnyx numbers and call control, webhooks, and tests.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/muhib-karim/voip-saas-platform">View Repository</a>
-        <a class="btn" href="https://github.com/muhib-karim/voip-saas-platform/releases">Releases</a>
-        <a class="btn" href="https://github.com/muhib-karim/voip-saas-platform/blob/master/SECURITY.md">Security</a>
+      <div class="wrap hero-split">
+        <div>
+          <p class="eyebrow">reference architecture · express + postgresql + telnyx + stripe + rust voip-fast</p>
+          <h1>Multi-tenant VoIP billing, E.164 routing, and call control.</h1>
+          <p class="lead">
+            Npm-workspaces reference platform pairing an Express JWT backend (30 endpoints, 11 PostgreSQL tables), Telnyx Call Control with Ed25519 webhooks, atomic Stripe prepaid wallets, and a fat-LTO Rust N-API v3 kernel layer.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#architecture">3-Stage Signal &amp; Ledger Flow</a>
+            <a class="btn" href="#kernels">Rust N-API Kernels</a>
+            <a class="btn" href="https://github.com/muhib-karim/voip-saas-platform#readme" target="_blank" rel="noopener noreferrer">Full README</a>
+          </div>
+        </div>
+
+        <div class="metrics-bar" aria-label="System specification matrix">
+          <div class="metric">
+            <span class="metric-label">E.164 LPM TRIE</span>
+            <span class="metric-val">4.53x</span>
+            <span class="metric-sub">10-way radix dial-plan O(L)</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">API SURFACE</span>
+            <span class="metric-val">30 + /health</span>
+            <span class="metric-sub">6 Express route modules</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">POSTGRES SCHEMA</span>
+            <span class="metric-val">11 tables</span>
+            <span class="metric-sub">Atomic single-statement wallet</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">VERIFIED SUITE</span>
+            <span class="metric-val">236 tests</span>
+            <span class="metric-sub">210 backend + 26 frontend</span>
+          </div>
+        </div>
       </div>
     </section>
-    <section class="metrics"><div class="metric"><strong>Express + JWT</strong><span>Authenticated multi-tenant API</span></div><div class="metric"><strong>Rust N-API v3</strong><span>2.87x–4.53x native hot paths + JS fallback</span></div><div class="metric"><strong>Telnyx Voice</strong><span>Number provisioning and webhooks</span></div><div class="metric"><strong>Tested in CI</strong><span>210 backend + 26 frontend tests &amp; CodeQL</span></div></section>
-    <section class="cmd-panel">
-      <h2>Quickstart</h2>
-      <div class="cmd-box">git clone https://github.com/muhib-karim/voip-saas-platform.git &amp;&amp; cd voip-saas-platform &amp;&amp; npm install &amp;&amp; npm test</div>
+
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Signal, webhook &amp; atomic ledger pipeline</h2>
+          <span class="section-note">Reference implementation · requires PostgreSQL, Redis, Telnyx &amp; Stripe credentials for live mode</span>
+        </div>
+        <div class="diagram-frame">
+          <div class="pipeline">
+            <div class="stage">
+              <span class="stage-tag">01 / DIAL-PLAN &amp; AUTH</span>
+              <h3>JWT + E.164 Prefix Trie</h3>
+              <p>15m HS256 access tokens, rotated SHA-256 refresh cookies, FxHashMap rate limits, DID ownership checks, and O(L) 10-way radix dial-plan gating.</p>
+              <code>NativeDialPlan (4.53x) · NativeRateLimiter (4.27x)</code>
+            </div>
+            <div class="stage-arrow" aria-hidden="true">
+              <svg class="arrow-h" width="24" height="16" viewBox="0 0 24 16"><path d="M1 8h20m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="arrow-v" width="16" height="20" viewBox="0 0 16 20"><path d="M8 1v16m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="stage">
+              <span class="stage-tag">02 / TELNYX CALL CONTROL</span>
+              <h3>Ed25519 Webhook &amp; CDR Rating</h3>
+              <p>Issues WebRTC &amp; outbound Call Control sessions, verifies Telnyx Ed25519 + replay windows, deduplicates out-of-order events, and rates CDRs once.</p>
+              <code>rateAndAggregateCdrs (3.90x)</code>
+            </div>
+            <div class="stage-arrow" aria-hidden="true">
+              <svg class="arrow-h" width="24" height="16" viewBox="0 0 24 16"><path d="M1 8h20m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="arrow-v" width="16" height="20" viewBox="0 0 16 20"><path d="M8 1v16m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="stage">
+              <span class="stage-tag">03 / ATOMIC STRIPE &amp; PG LEDGER</span>
+              <h3>Idempotent SQL Prepaid Wallet</h3>
+              <p>Constant-time Stripe HMAC-SHA256 verification and single-statement transactional PostgreSQL balance updates with zero double-credit race conditions.</p>
+              <code>verifyStripeHmac (3.15x)</code>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-    <section class="grid">
-        <div class="card">
-          <div class="kicker" style="color:#0E7490">01 AUTH</div>
-          <h3>Tenant and Security</h3>
-          <ul><li>JWT authentication with bcryptjs v3 hashing</li><li>Role-scoped account and number access</li><li>Input validation on API and webhook routes</li><li>Zero hardcoded keys, strict env config</li></ul>
+
+    <section class="section" id="kernels">
+      <div class="wrap two-col">
+        <div class="table-panel">
+          <div class="panel-title">
+            REST API route modules
+            <span>packages/backend/src/routes</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Prefix</th>
+                <th>Key Operations</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>/api/auth</code></td>
+                <td>Register, login, refresh rotation, session revocation</td>
+              </tr>
+              <tr>
+                <td><code>/api/numbers</code></td>
+                <td>Telnyx DID search, transactional buy + rollback, release</td>
+              </tr>
+              <tr>
+                <td><code>/api/wallet</code></td>
+                <td>Balance, Stripe Checkout ($5-$1,000), saved cards, ledger</td>
+              </tr>
+              <tr>
+                <td><code>/api/calls</code></td>
+                <td>WebRTC token, outbound call control, CDR history &amp; stats</td>
+              </tr>
+              <tr>
+                <td><code>/api/rates</code></td>
+                <td>Redis-cached per-country rate sheet &amp; cost estimator</td>
+              </tr>
+              <tr>
+                <td><code>/api/webhooks</code></td>
+                <td>Signed Stripe Checkout &amp; Ed25519 Telnyx call events</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div class="card">
-          <div class="kicker" style="color:#4338CA">02 VOICE</div>
-          <h3>Telnyx Telephony</h3>
-          <ul><li>DID number search and provisioning API</li><li>Programmable call control and routing</li><li>Signed webhook ingestion and call logs</li><li>Modular service boundaries for billing</li></ul>
+
+        <div class="table-panel kernel-table">
+          <div class="panel-title">
+            Rust N-API v3 kernels (voip-fast)
+            <span>VOIP_DISABLE_RUST=1 fallback</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Kernel</th>
+                <th class="num">Pure JS</th>
+                <th class="num">Rust N-API</th>
+                <th class="num">Speedup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Kernel">E.164 LPM Dial-Plan (15k nums)</td>
+                <td class="num" data-label="Pure JS">138.93 ms</td>
+                <td class="num" data-label="Rust N-API">30.67 ms</td>
+                <td class="num speedup" data-label="Speedup">4.53x</td>
+              </tr>
+              <tr>
+                <td data-label="Kernel">Fixed-Window Rate Limiter (20k)</td>
+                <td class="num" data-label="Pure JS">148.37 ms</td>
+                <td class="num" data-label="Rust N-API">34.79 ms</td>
+                <td class="num speedup" data-label="Speedup">4.27x</td>
+              </tr>
+              <tr>
+                <td data-label="Kernel">Batch CDR Rating + P95 (50k)</td>
+                <td class="num" data-label="Pure JS">297.90 ms</td>
+                <td class="num" data-label="Rust N-API">76.43 ms</td>
+                <td class="num speedup" data-label="Speedup">3.90x</td>
+              </tr>
+              <tr>
+                <td data-label="Kernel">Stripe HMAC Batch (2,000)</td>
+                <td class="num" data-label="Pure JS">403.30 ms</td>
+                <td class="num" data-label="Rust N-API">127.90 ms</td>
+                <td class="num speedup" data-label="Speedup">3.15x</td>
+              </tr>
+              <tr>
+                <td data-label="Kernel">Log PII &amp; Secret Redact (4k lines)</td>
+                <td class="num" data-label="Pure JS">668.81 ms</td>
+                <td class="num" data-label="Rust N-API">233.10 ms</td>
+                <td class="num speedup" data-label="Speedup">2.87x</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div class="card">
-          <div class="kicker" style="color:#0E7490">03 QUALITY</div>
-          <h3>CI Verified</h3>
-          <ul><li>Automated test runner verified in CI</li><li>Pinned GitHub Actions and Dependabot</li><li>Clear contribution and security docs</li><li>MIT reference implementation for SaaS</li></ul>
-        </div></section>
-    <img class="poster" src="./assets/brand/poster.png" alt="VoIP SaaS Platform architecture overview">
-    <footer class="footer">
-      <span>MIT License · muhib-karim/voip-saas-platform</span>
-      <span><a href="https://github.com/muhib-karim/voip-saas-platform">Source</a> · <a href="https://github.com/muhib-karim/voip-saas-platform/issues">Issues</a></span>
-    <div style="width:100%;display:flex;justify-content:center;margin-top:10px"><a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#FFDD00;color:#0B1320;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px;line-height:1.2;border:1px solid #E5C100"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg><span>Buy Me a Coffee</span></a></div>
-<!-- REPO_BADGES_BAR:START -->
-<div class="repo-badges-bar" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:14px auto 8px;width:100%">
-  <a href="https://github.com/muhib-karim/voip-saas-platform/stargazers" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/stars/muhib-karim/voip-saas-platform?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars" style="height:26px"></a>
-  <a href="https://github.com/muhib-karim/voip-saas-platform/network/members" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/forks/muhib-karim/voip-saas-platform?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks" style="height:26px"></a>
-  <a href="https://github.com/muhib-karim/voip-saas-platform/blob/master/LICENSE" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/github/license/muhib-karim/voip-saas-platform?style=for-the-badge&color=A78BFA&label=License" alt="License" style="height:26px"></a>
-  <a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee" style="height:26px"></a>
-</div>
-<!-- REPO_BADGES_BAR:END -->
-</footer>
-  </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Local workspace verification</h2>
+          <span class="section-note">Node.js 20+ · PostgreSQL 15 · Redis 7</span>
+        </div>
+        <div class="cmd-well">
+          <code>git clone https://github.com/muhib-karim/voip-saas-platform.git &amp;&amp; cd voip-saas-platform &amp;&amp; npm ci -w packages/backend -w packages/frontend &amp;&amp; npm test</code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>VoIP SaaS Platform · MIT License · © 2026 <a href="https://muhibkarim.me/" target="_blank" rel="noopener noreferrer" style="color: var(--ink);">Muhib Al Karim</a></span>
+      <div class="footer-links">
+        <a href="https://muhibkarim.me/" target="_blank" rel="noopener noreferrer">muhibkarim.me</a>
+        <a href="https://github.com/muhib-karim/voip-saas-platform" target="_blank" rel="noopener noreferrer">Source</a>
+        <a href="https://github.com/muhib-karim/voip-saas-platform/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://buymeacoffee.com/muhib.karim" class="support-link" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

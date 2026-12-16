@@ -269,40 +269,35 @@
 }
 
 .call-btn {
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: var(--radius-full);
     color: white;
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .call-btn.call {
-    background: linear-gradient(135deg, var(--color-success) 0%, #0A5C0A 100%);
-    box-shadow: 0 4px 12px rgba(10, 163, 10, 0.4);
+    background: var(--color-success);
 }
 
 .call-btn.call:hover {
-    transform: scale(1.05);
-    box-shadow: 0 6px 16px rgba(10, 163, 10, 0.5);
+    background: #15803D;
 }
 
 .call-btn.call:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    transform: none;
 }
 
 .call-btn.hangup {
-    background: linear-gradient(135deg, var(--color-error) 0%, #8C1D18 100%);
-    box-shadow: 0 4px 12px rgba(255, 82, 82, 0.4);
+    background: var(--color-error);
 }
 
 .call-btn.hangup:hover {
-    transform: scale(1.05);
-    box-shadow: 0 6px 16px rgba(255, 82, 82, 0.5);
+    background: #B91C1C;
 }

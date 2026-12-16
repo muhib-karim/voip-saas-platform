@@ -20,25 +20,7 @@
 .auth-gradient {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at top left,
-            rgba(0, 175, 240, 0.15) 0%,
-            transparent 50%),
-        radial-gradient(ellipse at bottom right,
-            rgba(98, 100, 167, 0.15) 0%,
-            transparent 50%);
-    animation: gradientShift 15s ease infinite;
-}
-
-@keyframes gradientShift {
-
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.7;
-    }
+    background: var(--bg-primary);
 }
 
 .auth-pattern {
@@ -81,16 +63,13 @@
 
 .auth-logo-icon {
     color: var(--color-primary);
-    filter: drop-shadow(0 0 10px rgba(0, 175, 240, 0.5));
 }
 
 .auth-logo-text {
     font-size: var(--text-3xl);
-    font-weight: var(--font-bold);
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
 }
 
 /* Card */

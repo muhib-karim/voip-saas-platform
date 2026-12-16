@@ -40,11 +40,9 @@
 
 .sidebar-logo-text {
     font-size: var(--text-xl);
-    font-weight: var(--font-bold);
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
 }
 
 .sidebar-close {
@@ -75,7 +73,7 @@
     color: var(--text-secondary);
     font-size: var(--text-sm);
     font-weight: var(--font-medium);
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
     text-decoration: none;
 }
 
@@ -165,7 +163,7 @@
     color: var(--text-secondary);
     font-size: var(--text-sm);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .sidebar-logout:hover {

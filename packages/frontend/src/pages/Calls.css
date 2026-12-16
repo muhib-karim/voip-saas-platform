@@ -193,20 +193,20 @@
     position: fixed;
     bottom: var(--space-6);
     right: var(--space-6);
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
     border-radius: var(--radius-full);
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-    border: none;
+    background: var(--color-primary);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: white;
     cursor: pointer;
     box-shadow: var(--shadow-lg);
     z-index: var(--z-sticky);
-    transition: transform var(--transition-fast);
+    transition: background-color var(--transition-fast);
 }
 
 .mobile-softphone-toggle:hover {
-    transform: scale(1.1);
+    background: var(--color-primary-hover);
 }
 
 @media (max-width: 1024px) {

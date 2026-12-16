@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="VoIP SaaS Platform logo">
-
-        <rect x="0" y="0" width="256" height="256" rx="12" fill="#15181C"/>
-        <rect x="44" y="48" width="74" height="74" rx="8" fill="#0E7490"/>
-        <rect x="138" y="48" width="74" height="74" rx="8" fill="#4338CA"/>
-        <rect x="44" y="138" width="74" height="70" rx="8" fill="#F6F4EE" fill-opacity="0.22"/>
-        <rect x="138" y="138" width="74" height="70" rx="8" fill="#0E7490" fill-opacity="0.55"/>
+  <rect x="0" y="0" width="256" height="256" rx="16" fill="#12161c"/>
+  <rect x="44" y="48" width="74" height="74" rx="8" fill="#2589f5"/>
+  <rect x="138" y="48" width="74" height="74" rx="8" fill="#22c55e"/>
+  <rect x="44" y="138" width="74" height="70" rx="8" fill="#f3f5f8" fill-opacity="0.24"/>
+  <rect x="138" y="138" width="74" height="70" rx="8" fill="#2589f5" fill-opacity="0.52"/>
 </svg>

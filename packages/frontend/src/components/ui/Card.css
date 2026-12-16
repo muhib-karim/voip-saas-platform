@@ -1,8 +1,8 @@
 /* Card Component Styles */
 
 .card {
-    border-radius: var(--radius-xl);
-    transition: all var(--transition-base);
+    border-radius: var(--radius-lg);
+    transition: border-color var(--transition-base), background-color var(--transition-base);
 }
 
 /* Variants */
@@ -13,14 +13,13 @@
 
 .card-glass {
     background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
     border: 1px solid var(--glass-border);
 }
 
 .card-elevated {
     background: var(--bg-tertiary);
-    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md);
 }
 
 /* Padding */
@@ -42,9 +41,8 @@
 
 /* Interactive states */
 .card-hoverable:hover {
-    border-color: var(--border-active);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    border-color: rgba(255, 255, 255, 0.22);
+    background: var(--bg-tertiary);
 }
 
 .card-clickable {

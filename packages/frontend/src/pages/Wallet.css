@@ -29,7 +29,8 @@
 
 /* Balance Card */
 .balance-card {
-    background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
 }
 
 .balance-header {
@@ -39,14 +40,15 @@
 }
 
 .balance-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, var(--color-success) 0%, #0A5C0A 100%);
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--color-success-light);
+    border: 1px solid rgba(22, 163, 74, 0.25);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--color-success);
 }
 
 .balance-info {
@@ -61,7 +63,8 @@
 
 .balance-amount {
     font-size: var(--text-4xl);
-    font-weight: var(--font-bold);
+    font-weight: var(--font-semibold);
+    font-variant-numeric: tabular-nums;
     color: var(--text-primary);
     letter-spacing: -0.02em;
 }
