@@ -23,6 +23,9 @@
   <a href="https://github.com/muhib-karim/voip-saas-platform/actions/workflows/security.yml"><img src="https://github.com/muhib-karim/voip-saas-platform/actions/workflows/security.yml/badge.svg?branch=master" alt="Security"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/muhib-karim/voip-saas-platform" alt="License"></a>
   <img src="https://img.shields.io/github/languages/top/muhib-karim/voip-saas-platform" alt="Top language">
+  <a href="https://github.com/muhib-karim/voip-saas-platform/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/voip-saas-platform?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
+  <a href="https://github.com/muhib-karim/voip-saas-platform/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/voip-saas-platform?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
+  <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
 </p>
 
 ---
@@ -262,6 +265,17 @@ Two `overrides` in the root `package.json` pin patched transitive versions (`min
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow. Before opening a pull request, run `npm test` and `npm run lint` (and the backend tests with `TEST_DATABASE_URL` set if you touched the wallet, webhooks, billing or auth). Please keep each pull request focused and say how you tested it.
 
+
+## Support
+
+<p align="center">
+  If <strong>VoIP SaaS Platform</strong> saves you time, consider supporting ongoing development:
+</p>
+<p align="center">
+  <a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48">
+  </a>
+</p>
 ## License
 
 [MIT](LICENSE) © 2026 Muhib Al Karim
