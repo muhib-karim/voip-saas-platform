@@ -16,7 +16,7 @@
         "@react-navigation/bottom-tabs": "^6.5.11",
         "@react-navigation/native": "^6.1.9",
         "@react-navigation/native-stack": "^6.9.17",
-        "axios": "^1.6.2",
+        "axios": "^1.23.0",
         "expo": "~58.0.26",
         "expo-av": "~13.10.0",
         "expo-haptics": "~12.8.0",
