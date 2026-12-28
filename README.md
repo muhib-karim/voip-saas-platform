@@ -21,11 +21,11 @@
 <p align="center">
   <a href="https://github.com/muhib-karim/voip-saas-platform/actions/workflows/ci.yml"><img src="https://github.com/muhib-karim/voip-saas-platform/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
   <a href="https://github.com/muhib-karim/voip-saas-platform/actions/workflows/security.yml"><img src="https://github.com/muhib-karim/voip-saas-platform/actions/workflows/security.yml/badge.svg?branch=master" alt="Security"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/muhib-karim/voip-saas-platform" alt="License"></a>
-  <img src="https://img.shields.io/github/languages/top/muhib-karim/voip-saas-platform" alt="Top language">
-  <a href="https://github.com/muhib-karim/voip-saas-platform/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/voip-saas-platform?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
-  <a href="https://github.com/muhib-karim/voip-saas-platform/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/voip-saas-platform?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
-  <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
+  <a href="LICENSE"><img src="docs/badge-license.svg" alt="License"></a>
+  <img src="docs/badge-language.svg" alt="Top language">
+  <a href="https://github.com/muhib-karim/voip-saas-platform/stargazers"><img src="docs/badge-stars.svg" alt="GitHub Stars"></a>
+  <a href="https://github.com/muhib-karim/voip-saas-platform/network/members"><img src="docs/badge-forks.svg" alt="GitHub Forks"></a>
+  <a href="https://buymeacoffee.com/muhib.karim"><img src="docs/badge-buy-me-a-coffee.svg" alt="Buy Me a Coffee"></a>
 </p>
 
 ---
